@@ -1,0 +1,6 @@
+{
+  "max_health_interval_ms": 10000,
+  "min_retries": 2,
+  "require_tls_on_listeners": true,
+  "https_ports": [443, 8443]
+}

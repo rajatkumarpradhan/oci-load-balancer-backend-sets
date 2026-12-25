@@ -1,0 +1,55 @@
+{
+  "name": "edge-lb",
+  "shape": "flexible",
+  "backend_sets": [
+    {
+      "name": "web-primary",
+      "policy": "WEIGHTED_ROUND_ROBIN",
+      "session_persistence": true,
+      "health_checker": {
+        "protocol": "HTTP",
+        "port": 8080,
+        "interval_ms": 10000,
+        "timeout_ms": 3000,
+        "retries": 2,
+        "url_path": "/healthz"
+      },
+      "backends": [
+        {"ip": "10.0.10.11", "port": 8080, "weight": 50},
+        {"ip": "10.0.10.12", "port": 8080, "weight": 50},
+        {"ip": "10.0.10.13", "port": 8080, "weight": 0}
+      ]
+    },
+    {
+      "name": "web-standby",
+      "policy": "ROUND_ROBIN",
+      "health_checker": {
+        "protocol": "TCP",
+        "port": 8443,
+        "interval_ms": 30000,
+        "timeout_ms": 30000,
+        "retries": 4
+      },
+      "backends": [
+        {"ip": "10.0.10.21", "port": 8443, "backup": true}
+      ]
+    },
+    {
+      "name": "internal-api",
+      "policy": "LEAST_CONNECTIONS",
+      "health_checker": {
+        "protocol": "HTTP",
+        "port": 9000,
+        "interval_ms": 5000,
+        "timeout_ms": 2000,
+        "retries": 2
+      },
+      "backends": []
+    }
+  ],
+  "listeners": [
+    {"name": "https-public", "port": 443, "protocol": "HTTPS", "backend_set": "web-primary", "ssl": true},
+    {"name": "http-redirect", "port": 80, "protocol": "HTTP", "backend_set": "web-primary", "ssl": false},
+    {"name": "internal", "port": 9000, "protocol": "HTTP", "backend_set": "internal-api", "ssl": false}
+  ]
+}
